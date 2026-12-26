@@ -1,11 +1,14 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage';
 
-test('Login should fail when fields are empty', async ({ page }) => {
-  await page.goto('https://practicetestautomation.com/practice-test-login/');
+/**
+ * Both fields left blank.
+ * The site still reports the username first. It does not show two errors at once.
+ */
+test('Login should fail when both fields are empty', async ({ page }) => {
+  const loginPage = new LoginPage(page);
 
-  // Do NOT fill username or password
-  await page.getByRole('button', { name: 'Submit' }).click();
-
-  await expect(page.locator('#error')).toBeVisible();
-  await expect(page.locator('#error')).toContainText('Your username is invalid!');
+  await loginPage.goto();
+  await loginPage.login('', '');
+  await loginPage.expectError('Your username is invalid!');
 });
