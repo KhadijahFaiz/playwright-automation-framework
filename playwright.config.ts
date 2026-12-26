@@ -21,32 +21,59 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  /*
+   * Reporters:
+   * - list: one line per test in the terminal, useful while learning
+   * - html: a report you open with `npm run report` after the run
+   * open: 'never' stops Playwright from popping a browser at the end of every run.
+   */
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+    /* Lets page.goto('/practice-test-login/') skip repeating the domain. */
+    baseURL: 'https://practicetestautomation.com',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    /* Save a screenshot only when a test fails. Passed tests stay clean. */
+    screenshot: 'only-on-failure',
+
+    /* A trace is a recording of actions, network, and DOM. View it with `npx playwright show-trace`. */
     trace: 'on-first-retry',
+
+    /*
+     * Video is optional and slow, so it stays off on your machine.
+     * On GitHub Actions (CI=true) a video is kept only when a test fails.
+     * To record locally, change this to 'retain-on-failure' or 'on'.
+     */
+    video: process.env.CI ? 'retain-on-failure' : 'off',
   },
 
   /* Configure projects for major browsers */
   projects: [
     {
       name: 'chromium',
+      // API tests do not need a browser, so they are excluded from the UI projects.
+      testIgnore: /api\//,
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      testIgnore: /api\//,
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
+      testIgnore: /api\//,
       use: { ...devices['Desktop Safari'] },
+    },
+
+    {
+      name: 'api',
+      testMatch: /api\/.*\.spec\.ts/,
     },
 
     /* Test against mobile viewports. */

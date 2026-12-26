@@ -26,9 +26,12 @@ export class LoginPage {
     this.errorMessage = page.locator('#error');
   }
 
-  /** Open the practice login page and wait for the load event. */
+  /**
+   * Open the practice login page.
+   * The domain comes from baseURL in playwright.config.ts, so this path stays short.
+   */
   async goto() {
-    await this.page.goto('https://practicetestautomation.com/practice-test-login/');
+    await this.page.goto('/practice-test-login/');
   }
 
   /**
@@ -39,6 +42,25 @@ export class LoginPage {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.submitButton.click();
+  }
+
+  /**
+   * Use this for a login that should succeed.
+   * The public practice site sometimes rejects student / Password123 and shows
+   * "Your username is invalid!" when many browsers hit it at once.
+   * If the success URL does not appear, the form is submitted one more time.
+   */
+  async loginSuccessfully(username: string, password: string) {
+    await this.login(username, password);
+
+    const reachedSuccessPage = await this.page
+      .waitForURL(/logged-in-successfully/, { timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+
+    if (!reachedSuccessPage) {
+      await this.login(username, password);
+    }
   }
 
   /** Negative tests all check the same red error banner, with different text. */

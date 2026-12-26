@@ -1,9 +1,15 @@
 {
   "name": "playwright-learning",
   "version": "1.0.0",
-  "description": "",
+  "description": "Playwright UI and API practice framework",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test:api": "playwright test --project=api",
+    "test:headed": "playwright test --headed --project=chromium",
+    "report": "playwright show-report"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

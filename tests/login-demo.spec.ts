@@ -12,6 +12,6 @@ test('Successful login', async ({ page }) => {
   const loggedInPage = new LoggedInPage(page);
 
   await loginPage.goto();
-  await loginPage.login(validUser.username, validUser.password);
+  await loginPage.loginSuccessfully(validUser.username, validUser.password);
   await loggedInPage.expectLoggedIn();
 });
