@@ -1,31 +1,24 @@
 import { test, expect } from '@playwright/test';
+import { validUser } from '../data/users';
+import { LoggedInPage } from '../pages/LoggedInPage';
+import { LoginPage } from '../pages/LoginPage';
 
 /**
- * Logout test – verifies a logged-in user can sign out and return to the login page.
- *
- * This is an "end-to-end flow" test: it chains login → logout → verify state.
- * Real projects often split setup (login) into reusable helpers – we'll do that in Phase 2 (POM).
+ * Logout returns the user to the login form.
+ * Arrange = log in. Act = click Log out. Assert = the form is back.
  */
 test('User can log out after successful login', async ({ page }) => {
-  // --- ARRANGE: log in first ---
-  await page.goto('https://practicetestautomation.com/practice-test-login/');
-  await page.locator('#username').fill('student');
-  await page.locator('#password').fill('Password123');
-  await page.getByRole('button', { name: 'Submit' }).click();
+  const loginPage = new LoginPage(page);
+  const loggedInPage = new LoggedInPage(page);
 
-  // Confirm login succeeded before testing logout.
-  await expect(page).toHaveURL(/logged-in-successfully/);
-  await expect(page.getByRole('link', { name: 'Log out' })).toBeVisible();
+  await loginPage.goto();
+  await loginPage.login(validUser.username, validUser.password);
+  await loggedInPage.expectLoggedIn();
 
-  // --- ACT: click Log out ---
-  await page.getByRole('link', { name: 'Log out' }).click();
+  await loggedInPage.logout();
 
-  // --- ASSERT: we should be back on the login page ---
-  // After logout, the login form fields should be visible again.
-  await expect(page.locator('#username')).toBeVisible();
-  await expect(page.locator('#password')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible();
-
-  // The success page URL should no longer be active.
+  await expect(loginPage.usernameInput).toBeVisible();
+  await expect(loginPage.passwordInput).toBeVisible();
+  await expect(loginPage.submitButton).toBeVisible();
   await expect(page).not.toHaveURL(/logged-in-successfully/);
 });
