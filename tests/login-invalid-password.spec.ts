@@ -1,21 +1,16 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
+import { invalidPassword } from '../data/users';
+import { LoginPage } from '../pages/LoginPage';
 
+/**
+ * Negative password test.
+ * Username is the real student account, so the site gets past the username check
+ * and then rejects the password: "Your password is invalid!"
+ */
 test('Login should fail with invalid password', async ({ page }) => {
-  // Navigate to the login page
-  await page.goto('https://practicetestautomation.com/practice-test-login/');
+  const loginPage = new LoginPage(page);
 
-  // Enter a valid username
-  await page.locator('#username').fill('student');
-
-  // Enter an invalid password
-  await page.locator('#password').fill('WrongPassword');
-
-  // Click the Submit button
-  await page.getByRole('button', { name: 'Submit' }).click();
-
-  // Verify the error message is displayed
-  await expect(page.locator('#error')).toBeVisible();
-
-  // Verify the correct error message is shown
-  await expect(page.locator('#error')).toContainText('Your password is invalid!');
+  await loginPage.goto();
+  await loginPage.login(invalidPassword.username, invalidPassword.password);
+  await loginPage.expectError('Your password is invalid!');
 });
